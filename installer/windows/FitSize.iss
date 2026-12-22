@@ -11,6 +11,8 @@
 [Setup]
 AppId={{293636ED-DF86-493B-813B-33B03D8B4071}
 AppName=FitSize
+AppPublisher=stack1245
+AppPublisherURL=https://github.com/stack1245/FitSize
 AppVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\FitSize
 PrivilegesRequired=lowest

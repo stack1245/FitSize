@@ -1,22 +1,40 @@
 # FitSize
 
-목표 용량을 지정해 영상·이미지·PDF를 로컬에서 압축하거나 변환합니다. 원본은 서버로 보내지 않습니다.
+100% 로컬 · 광고와 업로드 제로 · 목표 용량 기반 파일 압축·변환기
 
-## 지원 플랫폼
+파일을 끌어 놓고 용량을 선택한 뒤 **압축 시작**을 누르세요. 결과는 원본 옆에 새 파일로 저장됩니다.
 
-| 운영체제 | 빌드 타깃 | 배포 파일 |
-| --- | --- | --- |
-| Windows 10/11 x64 | `x86_64-pc-windows-msvc` | Inno Setup 설치 EXE |
-| Windows 10/11 ARM64 | `aarch64-pc-windows-msvc` | Inno Setup 설치 EXE |
-| macOS 11.0 이상, Intel 및 Apple Silicon | `universal-apple-darwin` | DMG, FitSize.app.zip |
+## 설치
 
-Windows는 WebView2 Runtime이 필요합니다. 시스템 종류에 따라 x64 또는 ARM64 설치 파일을 선택하십시오. macOS에서는 DMG를 열고 FitSize.app을 응용 프로그램 폴더로 옮기거나 ZIP을 풀어 사용합니다. 서명·공증되지 않은 시험 빌드는 Gatekeeper에서 실행을 제한할 수 있습니다. 각 OS에서 사용할 수 있는 외부 엔진과 패키지 관리자의 최소 버전은 별도입니다.
+[GitHub Releases](https://github.com/stack1245/FitSize/releases/latest)에서 운영체제에 맞는 파일을 받으세요.
 
-### Windows 설치와 업그레이드
+| 지원 OS | v0.1.0 다운로드 |
+| --- | --- |
+| Windows 10/11 x64 | [x64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize_0.1.0_x64-setup.exe) |
+| Windows 10/11 ARM64 | [ARM64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize_0.1.0_arm64-setup.exe) |
+| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize_0.1.0_universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize.app.zip) |
 
-`FitSize_<버전>_x64-setup.exe` 또는 `FitSize_<버전>_arm64-setup.exe`를 실행합니다. 기본 설치 위치는 `%LOCALAPPDATA%\Programs\FitSize`이며 관리자 권한이 필요 없습니다. 바탕화면 바로가기와 탐색기 우클릭 메뉴는 선택 사항입니다. 우클릭 메뉴는 현재 사용자의 HKCU에 등록되며 앱 설정에서 변경할 수 있습니다. 제거할 때 해당 메뉴도 정리합니다.
+파일의 SHA-256은 [체크섬 목록](https://github.com/stack1245/FitSize/releases/download/v0.1.0/SHA256SUMS.txt)과 대조할 수 있습니다. Windows ARM64와 macOS는 실기 실행을 검증하지 않았습니다. 패키지 관리자와 외부 엔진은 별도의 최소 OS 버전을 요구할 수 있습니다.
 
-설치 프로그램은 WebView2가 없으면 Microsoft의 [런타임 다운로드](https://developer.microsoft.com/microsoft-edge/webview2/)를 안내합니다. 같은 사용자가 다음 버전의 Inno Setup 설치 파일을 실행하면 고정 AppId를 기준으로 업데이트합니다. 이전 설치 방식으로 설치한 경우에는 기존 앱을 먼저 제거하고 새 설치 파일을 실행하십시오.
+### Windows
+
+설치 파일을 실행하면 관리자 권한 없이 `%LOCALAPPDATA%\Programs\FitSize`에 설치됩니다. WebView2가 없다면 [Microsoft 런타임](https://developer.microsoft.com/microsoft-edge/webview2/)을 먼저 설치하세요. 설치 중 또는 앱 설정에서 탐색기 우클릭 메뉴를 켤 수 있습니다. Windows 11에서는 **더 많은 옵션 표시** 아래에서 찾으세요.
+
+WinGet 등록이 승인되고 목록에 반영된 후에는 다음 명령으로도 설치할 수 있습니다. 패키지를 찾지 못하면 위 설치 파일을 사용하세요.
+
+```powershell
+winget install --id stack1245.FitSize -e
+```
+
+### macOS
+
+DMG를 열고 FitSize.app을 응용 프로그램 폴더로 옮기거나 ZIP 압축을 풀어 사용하세요. Homebrew에서는 다음 명령을 사용합니다.
+
+```sh
+brew install --cask stack1245/tap/fitsize
+```
+
+**첫 실행과 Gatekeeper** · v0.1.0은 Apple 개발자 서명과 공증이 없습니다. 출처와 파일 해시를 확인한 뒤 앱을 열어 보세요. 확인되지 않은 개발자라는 이유로 차단되면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**에서 이 앱만 허용할 수 있습니다. 구버전에서는 **시스템 환경설정 → 보안 및 개인정보 보호 → 일반**을 확인하세요. 악성 소프트웨어나 손상 경고가 나오면 실행을 중단하세요. [Apple의 안전한 앱 열기 안내](https://support.apple.com/ko-kr/102445)
 
 ## 사용
 
@@ -25,7 +43,7 @@ Windows는 WebView2 Runtime이 필요합니다. 시스템 종류에 따라 x64 �
 - 영상은 MP4(H.264, 오디오가 있으면 AAC)로 출력합니다. Windows는 NVENC, QSV, AMF 순서로, macOS는 VideoToolbox를 먼저 시도합니다. 하드웨어 인코더가 실패하면 x264 2-pass로 처리합니다. 예상 영상 비트레이트가 150 kbps 미만이면 실행 여부를 묻습니다.
 - JPG, PNG, WebP를 서로 변환합니다. JPEG 변환 시 투명한 곳은 흰색으로 채웁니다. HEIC/HEIF는 설치한 FFmpeg가 디코딩할 수 있는 파일만 처리합니다. 정지 이미지 기준입니다.
 - PDF 병합은 목록 순서를 따릅니다. 드래그나 화살표로 순서를 바꿉니다. qpdf는 무손실 재압축 및 병합에 쓰고 Ghostscript는 내장 이미지의 용량을 줄일 때 씁니다. PDF의 구조와 이미지 비중에 따라 압축 효과가 작거나 파일이 커질 수 있습니다.
-- Windows에서는 앱 설정에서 탐색기 우클릭 메뉴를 등록합니다. Windows 11에서는 ‘더 많은 옵션 표시’ 아래에 나올 수 있습니다. 앱을 이동하거나 제거하기 전에 해제하십시오. 자동 복사는 마지막 완료 파일을 클립보드에 남깁니다.
+- 자동 복사는 마지막 완료 파일을 클립보드에 남깁니다.
 
 ## 외부 엔진 설치
 
@@ -46,7 +64,7 @@ ARM64에서는 아래 명령으로 FFmpeg를 설치하고 [qpdf 공식 릴리스
 winget install --id BtbN.FFmpeg.GPL -e --architecture arm64
 ```
 
-Ghostscript가 필요하면 [공식 다운로드](https://ghostscript.com/releases/gsdnld.html)에서 운영체제와 호환되는 빌드를 선택하십시오. 특히 Windows 10 ARM64에서 x64 전용 엔진을 사용할 수 없는 경우 PDF 병합과 무손실 압축에는 ARM64용 qpdf를 사용합니다. 실행 파일이 있는 폴더를 PATH에 추가하십시오. 앱은 Program Files 아래의 표준 설치 폴더도 확인합니다.
+Windows에서 Ghostscript는 설치 가능한 winget 패키지가 확인되지 않았습니다. 필요한 경우 [공식 다운로드](https://ghostscript.com/releases/gsdnld.html)에서 운영체제와 호환되는 빌드를 선택하십시오. 특히 Windows 10 ARM64에서 x64 전용 엔진을 사용할 수 없는 경우 PDF 병합과 무손실 압축에는 ARM64용 qpdf를 사용합니다. 실행 파일이 있는 폴더를 PATH에 추가하십시오. 앱은 Program Files 아래의 표준 설치 폴더도 확인합니다.
 
 ### macOS
 
@@ -115,7 +133,7 @@ Universal 앱과 DMG는 `src-tauri/target/universal-apple-darwin/release/bundle/
 
 ## GitHub Actions 릴리스
 
-[Release 워크플로](.github/workflows/release.yml)는 `v*` 태그 푸시 또는 Actions의 **Run workflow**로 시작합니다. 세 작업은 독립적으로 실행됩니다. 실행 결과의 Artifacts에서 `FitSize-windows-x64`, `FitSize-windows-arm64`, `FitSize-macos-universal`을 내려받습니다. Windows 작업은 ISCC.exe가 없으면 Chocolatey로 Inno Setup을 설치합니다. 각 아키텍처의 설치 EXE와 SHA256SUMS.txt를 업로드합니다. macOS 작업은 lipo로 두 아키텍처를 확인하고 ditto로 앱 번들을 압축합니다. GitHub Release 게시 단계는 없습니다.
+[Release 워크플로](.github/workflows/release.yml)는 `v*` 태그 푸시 또는 Actions의 **Run workflow**로 시작합니다. 세 작업은 독립적으로 실행됩니다. 실행 결과의 Artifacts에서 `FitSize-windows-x64`, `FitSize-windows-arm64`, `FitSize-macos-universal`을 내려받습니다. Windows 작업은 ISCC.exe가 없으면 Chocolatey로 Inno Setup을 설치합니다. 각 아키텍처의 설치 EXE와 SHA256SUMS.txt를 업로드합니다. macOS 작업은 lipo로 두 아키텍처를 확인하고 ditto로 앱 번들을 압축합니다. 태그가 앱 버전과 일치하고 세 빌드가 모두 통과하면 설치 파일 4개와 SHA256SUMS.txt를 GitHub Release로 게시합니다. 수동 실행은 빌드 검증만 수행합니다.
 
 | GitHub Actions 시크릿 | 적용 조건 |
 | --- | --- |
