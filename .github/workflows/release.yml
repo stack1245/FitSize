@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            arch: x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            rust: x86_64-pc-windows-msvc
+          - name: windows-arm64
+            arch: arm64
+            os: windows-latest
+            target: aarch64-pc-windows-msvc
+            rust: aarch64-pc-windows-msvc
+          - name: macos-universal
+            os: macos-latest
+            target: universal-apple-darwin
+            rust: x86_64-apple-darwin aarch64-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    env:
+      BUNDLE: src-tauri/target/${{ matrix.target }}/release/bundle
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: rustup target add ${{ matrix.rust }}
+
+      - name: Build Windows installer and checksums
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $locations = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+            "$env:LOCALAPPDATA\Inno Setup 6\ISCC.exe"
+          )
+          if (!(Get-Command ISCC.exe -ErrorAction SilentlyContinue) -and
+              !($locations | Where-Object { Test-Path -LiteralPath $_ })) {
+            choco install innosetup -y
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed" }
+          }
+          ./scripts/build-windows-installer.ps1 -Arch ${{ matrix.arch }}
+
+      - name: Build universal macOS bundles
+        if: runner.os == 'macOS'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [[ -z "$APPLE_CERTIFICATE" || -z "$APPLE_CERTIFICATE_PASSWORD" || -z "$APPLE_SIGNING_IDENTITY" ]]; then
+            unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY
+            unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+            echo "Building without Apple signing or notarization"
+          elif [[ -z "$APPLE_ID" || -z "$APPLE_PASSWORD" || -z "$APPLE_TEAM_ID" ]]; then
+            unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+            echo "Signing without notarization"
+          fi
+          pnpm exec tauri build --target ${{ matrix.target }} --bundles "app,dmg" \
+            --config '{"bundle":{"macOS":{"minimumSystemVersion":"11.0"}}}'
+
+      - name: Verify universal executable and collect macOS bundles
+        if: runner.os == 'macOS'
+        run: |
+          app="$BUNDLE/macos/FitSize.app"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
+          lipo "$app/Contents/MacOS/$executable" -verify_arch x86_64 arm64
+          mkdir artifacts
+          ditto -c -k --sequesterRsrc --keepParent "$app" artifacts/FitSize.app.zip
+          test -s artifacts/FitSize.app.zip
+          for file in "$BUNDLE"/dmg/*.dmg; do
+            test -s "$file" || { echo "::error::Missing or empty $file"; exit 1; }
+            cp "$file" artifacts/
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitSize-${{ matrix.name }}
+          path: |
+            artifacts/windows/*-setup.exe
+            artifacts/windows/SHA256SUMS.txt
+            artifacts/*.zip
+            artifacts/*.dmg
+          if-no-files-found: error
