@@ -4,9 +4,9 @@
 
 | 운영체제 | 설치 파일 |
 | --- | --- |
-| Windows 10/11 x64 | [x64 설치 프로그램](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize_@VERSION@_x64-setup.exe) |
-| Windows 10/11 ARM64 | [ARM64 설치 프로그램](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize_@VERSION@_arm64-setup.exe) |
-| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize_@VERSION@_universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize.app.zip) |
+| Windows 10/11 x64 | [x64 설치 프로그램](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize-@VERSION@-windows-x64-setup.exe) |
+| Windows 10/11 ARM64 | [ARM64 설치 프로그램](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize-@VERSION@-windows-arm64-setup.exe) |
+| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize-@VERSION@-macos-universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/FitSize-@VERSION@-macos-universal.app.zip) |
 
 [SHA256SUMS.txt](https://github.com/stack1245/FitSize/releases/download/v@VERSION@/SHA256SUMS.txt)에서 받은 파일의 이름을 찾고 Windows의 `Get-FileHash <파일명>` 또는 macOS의 `shasum -a 256 <파일명>` 결과와 대조하세요.
 

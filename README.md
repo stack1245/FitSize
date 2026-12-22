@@ -10,9 +10,9 @@
 
 | 지원 OS | v0.1.0 다운로드 |
 | --- | --- |
-| Windows 10/11 x64 | [x64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize_0.1.0_x64-setup.exe) |
-| Windows 10/11 ARM64 | [ARM64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize_0.1.0_arm64-setup.exe) |
-| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize_0.1.0_universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize.app.zip) |
+| Windows 10/11 x64 | [x64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-windows-x64-setup.exe) |
+| Windows 10/11 ARM64 | [ARM64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-windows-arm64-setup.exe) |
+| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-macos-universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-macos-universal.app.zip) |
 
 파일의 SHA-256은 [체크섬 목록](https://github.com/stack1245/FitSize/releases/download/v0.1.0/SHA256SUMS.txt)과 대조할 수 있습니다. Windows ARM64와 macOS는 실기 실행을 검증하지 않았습니다. 패키지 관리자와 외부 엔진은 별도의 최소 OS 버전을 요구할 수 있습니다.
 

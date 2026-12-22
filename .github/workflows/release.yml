@@ -95,12 +95,13 @@ jobs:
           app="$BUNDLE/macos/FitSize.app"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
           lipo "$app/Contents/MacOS/$executable" -verify_arch x86_64 arm64
+          version=$(jq -er .version src-tauri/tauri.conf.json)
           mkdir artifacts
-          ditto -c -k --sequesterRsrc --keepParent "$app" artifacts/FitSize.app.zip
-          test -s artifacts/FitSize.app.zip
+          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/FitSize-${version}-macos-universal.app.zip"
+          test -s "artifacts/FitSize-${version}-macos-universal.app.zip"
           for file in "$BUNDLE"/dmg/*.dmg; do
             test -s "$file" || { echo "::error::Missing or empty $file"; exit 1; }
-            cp "$file" artifacts/
+            cp "$file" "artifacts/FitSize-${version}-macos-universal.dmg"
           done
 
       - uses: actions/upload-artifact@v4
@@ -137,13 +138,13 @@ jobs:
           [[ "$GITHUB_REF_NAME" == "v$version" ]]
           mkdir release
           for arch in x64 arm64; do
-            name="FitSize_${version}_${arch}-setup.exe"
+            name="FitSize-${version}-windows-${arch}-setup.exe"
             path=$(find "downloads/FitSize-windows-$arch" -type f -name "$name")
             test -s "$path"
             (cd "$(dirname "$path")" && sha256sum -c SHA256SUMS.txt)
             cp "$path" release/
           done
-          for name in "FitSize_${version}_universal.dmg" FitSize.app.zip; do
+          for name in "FitSize-${version}-macos-universal.dmg" "FitSize-${version}-macos-universal.app.zip"; do
             path=$(find downloads/FitSize-macos-universal -type f -name "$name")
             test -s "$path"
             cp "$path" release/
