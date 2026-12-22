@@ -133,6 +133,7 @@ pub fn cancel_job(app: AppHandle, job_id: String) -> Res<()> {
 }
 #[tauri::command]
 pub fn start_jobs(app: AppHandle, requests: Vec<JobRequest>) -> Res<Vec<String>> {
+    let work = crate::updates::Work::begin()?;
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let settings = get_settings(app.clone())?;
     let mut jobs = Vec::new();
@@ -146,6 +147,7 @@ pub fn start_jobs(app: AppHandle, requests: Vec<JobRequest>) -> Res<Vec<String>>
     }
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<State>();
+        let _work = work;
         for (id, cancel, r) in jobs {
             let task = Task {
                 settings: settings.clone(),
@@ -182,7 +184,9 @@ pub async fn merge_pdfs(
     target_bytes: Option<u64>,
 ) -> Res<String> {
     let settings = get_settings(app)?;
+    let work = crate::updates::Work::begin()?;
     background(move || {
+        let _work = work;
         let task = Task {
             settings,
             cancel: Default::default(),

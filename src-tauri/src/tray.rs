@@ -8,6 +8,8 @@ pub(crate) fn show(app: &tauri::AppHandle) {
     }
 }
 pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    #[cfg(windows)]
+    crate::updates::cleanup(app.handle());
     let menu = MenuBuilder::new(app)
         .text("open", "FitSize 열기")
         .text("exit", "종료")

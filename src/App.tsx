@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { SettingsDialog } from "./components/SettingsDialog";
+import { UpdateBanner, useUpdates } from "./components/Updates";
 import type { Cli, Probe, Request, Job, JobEvent, Engines } from "./types";
 import "./styles.css";
 
@@ -58,6 +59,7 @@ function warning(f: Probe, target?: number) {
   return f.duration_sec ? null : f.warning;
 }
 function App() {
+  const updates = useUpdates();
   const [engines, detect] = useState<Engines>(),
     [files, setFiles] = useState<Probe[]>([]),
     [jobs, setJobs] = useState<Job[]>([]),
@@ -211,8 +213,18 @@ function App() {
             {label} {engines ? (ok ? "준비" : "미감지") : "확인 중"}
           </span>
         ))}
-        <SettingsDialog engines={engines} refresh={refresh} />
+        <SettingsDialog engines={engines} refresh={refresh} updates={updates} />
       </header>
+      <UpdateBanner
+        updates={updates}
+        busy={
+          !!pending ||
+          !!confirm ||
+          jobs.some(
+            ({ id }) => !events[id]?.output_path && !events[id]?.error_code,
+          )
+        }
+      />
       {engines && (!video || !pdf) && (
         <small>
           {!video && "영상은 FFmpeg와 ffprobe가 필요합니다. "}
@@ -301,7 +313,13 @@ function App() {
         )}
         <Button
           className="ml-auto"
-          disabled={!files.length || invalid || !!pending || !!confirm}
+          disabled={
+            updates.installing ||
+            !files.length ||
+            invalid ||
+            !!pending ||
+            !!confirm
+          }
           onClick={() => run(() => start(files, preset, target, format))}
         >
           {files.length ? files.length + "개 " : ""}
@@ -500,7 +518,7 @@ function App() {
                 <Button
                   variant="outline"
                   size="sm"
-                  disabled={!!pending}
+                  disabled={updates.installing || !!pending}
                   onClick={() => run(() => submit([{ file, request }]))}
                 >
                   <RotateCcw />

@@ -95,13 +95,15 @@ jobs:
           app="$BUNDLE/macos/FitSize.app"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
           lipo "$app/Contents/MacOS/$executable" -verify_arch x86_64 arm64
-          version=$(jq -er .version src-tauri/tauri.conf.json)
+
           mkdir artifacts
-          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/FitSize-${version}-macos-universal.app.zip"
-          test -s "artifacts/FitSize-${version}-macos-universal.app.zip"
+          tar -czf artifacts/FitSize-macos-universal.app.tar.gz -C "$BUNDLE/macos" FitSize.app
+          tar -tzf artifacts/FitSize-macos-universal.app.tar.gz "FitSize.app/Contents/MacOS/$executable"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/FitSize-macos-universal.app.zip"
+          test -s "artifacts/FitSize-macos-universal.app.zip"
           for file in "$BUNDLE"/dmg/*.dmg; do
             test -s "$file" || { echo "::error::Missing or empty $file"; exit 1; }
-            cp "$file" "artifacts/FitSize-${version}-macos-universal.dmg"
+            cp "$file" "artifacts/FitSize-macos-universal.dmg"
           done
 
       - uses: actions/upload-artifact@v4
@@ -110,10 +112,12 @@ jobs:
           path: |
             artifacts/windows/*-setup.exe
             artifacts/windows/SHA256SUMS.txt
+            artifacts/*.tar.gz
             artifacts/*.zip
             artifacts/*.dmg
           if-no-files-found: error
 
+  # Manual builds and pull requests do not need or receive updater keys.
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -128,28 +132,59 @@ jobs:
         with:
           path: downloads
           pattern: FitSize-*
-      - name: Verify downloads and publish release
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Verify downloads and prepare notes
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version=$(jq -er .version src-tauri/tauri.conf.json)
           [[ "$GITHUB_REF_NAME" == "v$version" ]]
           mkdir release
           for arch in x64 arm64; do
-            name="FitSize-${version}-windows-${arch}-setup.exe"
+            name="FitSize-windows-${arch}-setup.exe"
             path=$(find "downloads/FitSize-windows-$arch" -type f -name "$name")
             test -s "$path"
             (cd "$(dirname "$path")" && sha256sum -c SHA256SUMS.txt)
             cp "$path" release/
           done
-          for name in "FitSize-${version}-macos-universal.dmg" "FitSize-${version}-macos-universal.app.zip"; do
-            path=$(find downloads/FitSize-macos-universal -type f -name "$name")
+          for ext in dmg app.zip app.tar.gz; do
+            path=$(find downloads/FitSize-macos-universal -type f -name "FitSize-macos-universal.$ext")
             test -s "$path"
             cp "$path" release/
           done
-          (cd release && sha256sum *.exe *.dmg *.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           sed "s/@VERSION@/$version/g" .github/release-notes.md > notes.md
+
+      - name: Sign updater assets for release tag
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" && test -n "$TAURI_SIGNING_PRIVATE_KEY" || { echo "::error::Missing updater signing key"; exit 1; }
+          version=$(jq -er .version src-tauri/tauri.conf.json)
+          for asset in release/*.exe release/*.app.tar.gz; do
+            pnpm exec tauri signer sign --app-version "$version" "$asset" >/dev/null 2>&1 || { echo "::error::Signing failed for $asset"; exit 1; }
+            test -s "$asset.sig"
+          done
+
+      - name: Generate updater manifest and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/generate-latest.mjs "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" notes.md release
+          (cd release && sha256sum *.exe *.dmg *.zip *.tar.gz *.sig latest.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag \
             --title "FitSize $GITHUB_REF_NAME" --notes-file notes.md

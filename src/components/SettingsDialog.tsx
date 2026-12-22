@@ -3,16 +3,20 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Settings2 } from "lucide-react";
 import { Button } from "./ui/button";
+import type { Updates } from "./Updates";
 import type { Settings, Engines } from "../types";
 export function SettingsDialog({
   engines,
   refresh,
+  updates,
 }: {
+  updates: Updates;
   engines?: Engines;
   refresh: () => Promise<void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     [draft, set] = useState<Settings>(),
+    [automatic, setAutomatic] = useState(updates.automatic),
     [error, fail] = useState(""),
     [busy, lock] = useState(false);
   async function run(fn: () => Promise<void>) {
@@ -34,6 +38,7 @@ export function SettingsDialog({
         title="설정 및 엔진 설치 안내"
         onClick={() => {
           dialog.current?.showModal();
+          setAutomatic(updates.automatic);
           set(undefined);
           run(async () => {
             set(await invoke<Settings>("get_settings"));
@@ -102,6 +107,28 @@ export function SettingsDialog({
                 </label>
               ),
             )}
+            <section className="space-y-2 border-t pt-3">
+              <div className="flex items-center justify-between">
+                FitSize {updates.current}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={updates.checking || updates.installing}
+                  onClick={() => updates.check()}
+                >
+                  {updates.checking ? "확인 중…" : "업데이트 확인"}
+                </Button>
+              </div>
+              <label className="flex gap-2">
+                <input
+                  type="checkbox"
+                  checked={automatic}
+                  onChange={(e) => setAutomatic(e.target.checked)}
+                />
+                자동 업데이트 확인 (앱 실행 시)
+              </label>
+              <small role="status">{updates.message}</small>
+            </section>
             <div className="bg-muted p-3 rounded-lg text-xs leading-5">
               {engines &&
                 Object.entries(engines).map(([key, v]) => (
@@ -139,6 +166,7 @@ export function SettingsDialog({
                     enabled: draft.context_menu,
                   });
                 await invoke("save_settings", { settings: draft });
+                updates.saveAutomatic(automatic);
                 await refresh();
                 dialog.current?.close();
               })

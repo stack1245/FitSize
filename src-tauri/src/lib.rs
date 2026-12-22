@@ -5,6 +5,7 @@ mod models;
 #[cfg(test)]
 mod smoke;
 mod tray;
+mod updates;
 use commands::*;
 use tauri::{Emitter, Manager};
 fn cli(args: Vec<String>, cwd: &std::path::Path) -> Option<serde_json::Value> {
@@ -41,6 +42,8 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(tray::setup)
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -49,6 +52,8 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            updates::check_update,
+            updates::install_update,
             detect_engines,
             inspect_files,
             start_jobs,

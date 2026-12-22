@@ -57,7 +57,7 @@ try {
 
         & $compiler "/DAppVersion=$version" "/DAppArch=$platform" "/DSourceExe=$source" "/DOutputDir=$OutputDir" 'installer/windows/FitSize.iss' | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed for $platform" }
-        $name = "FitSize-${version}-windows-${platform}-setup.exe"
+        $name = "FitSize-windows-${platform}-setup.exe"
         $installer = Get-Item -LiteralPath (Join-Path $OutputDir $name)
         if (!$installer.Length) { throw "Empty installer $name" }
         $hash = Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256

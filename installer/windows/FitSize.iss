@@ -19,7 +19,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed={#Platform}
 ArchitecturesInstallIn64BitMode={#Platform}
 OutputDir={#OutputDir}
-OutputBaseFilename=FitSize-{#AppVersion}-windows-{#AppArch}-setup
+OutputBaseFilename=FitSize-windows-{#AppArch}-setup
 UninstallDisplayIcon={app}\FitSize.exe
 WizardStyle=modern
 ChangesAssociations=yes
@@ -69,7 +69,15 @@ Root: HKCU; Subkey: "{#MenuKey}\shell\2\command"; ValueType: string; ValueName: 
 Root: HKCU; Subkey: "{#MenuKey}\shell\3"; ValueType: string; ValueName: ""; ValueData: "PDF 압축"; Tasks: contextmenu
 Root: HKCU; Subkey: "{#MenuKey}\shell\3\command"; ValueType: string; ValueName: ""; ValueData: """{app}\FitSize.exe"" --preset pdf_compress ""%1"""; Tasks: contextmenu
 
+[Run]
+Filename: "{app}\FitSize.exe"; Flags: nowait skipifnotsilent; Check: IsAutoUpdate
+
 [Code]
+function IsAutoUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:FITSIZEUPDATE|0}') = '1';
+end;
+
 function IsUpgrade: Boolean;
 begin
   Result := RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{293636ED-DF86-493B-813B-33B03D8B4071}_is1');

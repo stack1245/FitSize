@@ -8,13 +8,13 @@
 
 [GitHub Releases](https://github.com/stack1245/FitSize/releases/latest)에서 운영체제에 맞는 파일을 받으세요.
 
-| 지원 OS | v0.1.0 다운로드 |
+| 지원 OS | v1.0.0 다운로드 |
 | --- | --- |
-| Windows 10/11 x64 | [x64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-windows-x64-setup.exe) |
-| Windows 10/11 ARM64 | [ARM64 설치 EXE](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-windows-arm64-setup.exe) |
-| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-macos-universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/download/v0.1.0/FitSize-0.1.0-macos-universal.app.zip) |
+| Windows 10/11 x64 | [x64 설치 EXE](https://github.com/stack1245/FitSize/releases/latest/download/FitSize-windows-x64-setup.exe) |
+| Windows 10/11 ARM64 | [ARM64 설치 EXE](https://github.com/stack1245/FitSize/releases/latest/download/FitSize-windows-arm64-setup.exe) |
+| macOS 11 이상 · Intel 및 Apple Silicon | [Universal DMG](https://github.com/stack1245/FitSize/releases/latest/download/FitSize-macos-universal.dmg) · [앱 ZIP](https://github.com/stack1245/FitSize/releases/latest/download/FitSize-macos-universal.app.zip) |
 
-파일의 SHA-256은 [체크섬 목록](https://github.com/stack1245/FitSize/releases/download/v0.1.0/SHA256SUMS.txt)과 대조할 수 있습니다. Windows ARM64와 macOS는 실기 실행을 검증하지 않았습니다. 패키지 관리자와 외부 엔진은 별도의 최소 OS 버전을 요구할 수 있습니다.
+파일의 SHA-256은 [체크섬 목록](https://github.com/stack1245/FitSize/releases/latest/download/SHA256SUMS.txt)과 대조할 수 있습니다. Windows ARM64와 macOS는 실기 실행을 검증하지 않았습니다. 패키지 관리자와 외부 엔진은 별도의 최소 OS 버전을 요구할 수 있습니다.
 
 ### Windows
 
@@ -36,7 +36,7 @@ brew install --cask stack1245/tap/fitsize
 
 Homebrew가 외부 탭을 신뢰하지 않아 설치를 거부하면 [FitSize Cask](https://github.com/stack1245/homebrew-tap/blob/main/Casks/fitsize.rb)의 다운로드 주소와 체크섬을 확인하세요. 신뢰할 수 있다고 판단한 경우에만 `brew trust --cask stack1245/tap/fitsize`를 실행하고 위 설치 명령을 다시 실행하세요.
 
-**첫 실행과 Gatekeeper** · v0.1.0은 Apple 개발자 서명과 공증이 없습니다. 출처와 파일 해시를 확인한 뒤 앱을 열어 보세요. 확인되지 않은 개발자라는 이유로 차단되면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**에서 이 앱만 허용할 수 있습니다. 구버전에서는 **시스템 환경설정 → 보안 및 개인정보 보호 → 일반**을 확인하세요. 악성 소프트웨어나 손상 경고가 나오면 실행을 중단하세요. [Apple의 안전한 앱 열기 안내](https://support.apple.com/ko-kr/102445)
+**첫 실행과 Gatekeeper** · v1.0.0은 Apple 개발자 서명과 공증이 없습니다. 출처와 파일 해시를 확인한 뒤 앱을 열어 보세요. 확인되지 않은 개발자라는 이유로 차단되면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**에서 이 앱만 허용할 수 있습니다. 구버전에서는 **시스템 환경설정 → 보안 및 개인정보 보호 → 일반**을 확인하세요. 악성 소프트웨어나 손상 경고가 나오면 실행을 중단하세요. [Apple의 안전한 앱 열기 안내](https://support.apple.com/ko-kr/102445)
 
 ## 사용
 
@@ -133,13 +133,24 @@ pnpm exec tauri build --target universal-apple-darwin --bundles "app,dmg"
 
 Universal 앱과 DMG는 `src-tauri/target/universal-apple-darwin/release/bundle/`에 저장됩니다.
 
+## 자동 업데이트
+
+v1.0.0부터 앱을 시작하면 백그라운드에서 GitHub의 [최신 버전 정보](https://github.com/stack1245/FitSize/releases/latest/download/latest.json)를 확인합니다. 이때 작업 파일은 전송하지 않습니다. 인터넷에 연결되지 않아도 압축과 변환은 계속 사용할 수 있습니다.
+
+새 버전이 있으면 변경 사항을 읽고 **지금 업데이트** 또는 **나중에**를 선택하세요. 파일 작업이 끝난 후 업데이트를 시작하면 다운로드, 서명과 버전 검증, 설치, 앱 재시작이 자동으로 진행됩니다. 설정에서 현재 버전을 보거나 직접 확인할 수 있습니다. Homebrew 또는 WinGet으로 업데이트하려면 **자동 업데이트 확인**을 끄고 패키지 관리자를 사용하세요. 이전 버전에는 자동 업데이트 기능이 없으므로 위 설치 파일로 한 번 업그레이드하세요.
+
 ## GitHub Actions 릴리스
 
-[Release 워크플로](.github/workflows/release.yml)는 `v*` 태그 푸시 또는 Actions의 **Run workflow**로 시작합니다. 세 작업은 독립적으로 실행됩니다. 실행 결과의 Artifacts에서 `FitSize-windows-x64`, `FitSize-windows-arm64`, `FitSize-macos-universal`을 내려받습니다. Windows 작업은 ISCC.exe가 없으면 Chocolatey로 Inno Setup을 설치합니다. 각 아키텍처의 설치 EXE와 SHA256SUMS.txt를 업로드합니다. macOS 작업은 lipo로 두 아키텍처를 확인하고 ditto로 앱 번들을 압축합니다. 태그가 앱 버전과 일치하고 세 빌드가 모두 통과하면 설치 파일 4개와 SHA256SUMS.txt를 GitHub Release로 게시합니다. 수동 실행은 빌드 검증만 수행합니다.
+[Release 워크플로](.github/workflows/release.yml)는 `v*` 태그 푸시 또는 Actions의 **Run workflow**로 시작합니다. 세 작업은 독립적으로 실행됩니다. 실행 결과의 Artifacts에서 `FitSize-windows-x64`, `FitSize-windows-arm64`, `FitSize-macos-universal`을 내려받습니다. Windows 작업은 ISCC.exe가 없으면 Chocolatey로 Inno Setup을 설치합니다. 각 아키텍처의 설치 EXE와 SHA256SUMS.txt를 업로드합니다. macOS 작업은 lipo로 두 아키텍처를 확인하고 ditto로 앱 번들을 압축합니다. 태그가 앱 버전과 일치하고 세 빌드가 모두 통과하면 Windows 설치 파일 2개와 macOS DMG·ZIP·업데이트용 FitSize-macos-universal.app.tar.gz, 업데이트 서명(.sig) 3개, latest.json, SHA256SUMS.txt를 게시합니다. 설치 파일 이름은 고정하고 업데이트 정보에는 버전별 태그 URL을 사용합니다. 수동 실행은 빌드 검증만 수행합니다.
 
 | GitHub Actions 시크릿 | 적용 조건 |
 | --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 태그 게시 단계에서만 사용합니다. 서명할 수 없으면 게시를 중단합니다. |
 | `APPLE_CERTIFICATE` (Base64 인코딩한 Developer ID Application .p12), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` | 세 값이 모두 있으면 개발자 인증서로 서명합니다. 빠진 값이 있으면 서명과 공증을 생략합니다. |
 | `APPLE_ID`, `APPLE_PASSWORD` (앱 전용 암호), `APPLE_TEAM_ID` | 서명 정보가 완전하고 위 세 값도 있으면 공증을 요청합니다. |
 
 시크릿 값 자체가 잘못됐거나 인증서가 만료된 경우에는 오류를 표시합니다. [Tauri Windows 패키징](https://v2.tauri.app/distribute/windows-installer/)과 [macOS 서명](https://v2.tauri.app/distribute/sign/macos/) 안내도 참고하십시오.
+
+### 업데이트 설치 방식
+
+[Tauri updater](https://v2.tauri.app/plugin/updater/)의 [2.14.1 구현](https://docs.rs/tauri-plugin-updater/2.14.1/src/tauri_plugin_updater/updater.rs.html)에서 download()는 파일과 서명된 버전을 검증합니다. Windows 기본 EXE 설치 경로는 NSIS용 /UPDATE 옵션을 추가하므로 FitSize는 검증된 바이트만 임시 EXE로 기록하고 [Inno Setup 옵션](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm) `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /FITSIZEUPDATE=1`로 실행합니다. 설치 성공 후 Inno Setup이 앱만 다시 시작합니다. macOS에서는 updater가 Universal 앱을 교체한 뒤 앱이 재시작됩니다. 업데이트 서명은 Apple의 코드 서명이나 공증과 별개입니다.
