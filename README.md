@@ -34,6 +34,8 @@ DMG를 열고 FitSize.app을 응용 프로그램 폴더로 옮기거나 ZIP 압�
 brew install --cask stack1245/tap/fitsize
 ```
 
+Homebrew가 외부 탭을 신뢰하지 않아 설치를 거부하면 [FitSize Cask](https://github.com/stack1245/homebrew-tap/blob/main/Casks/fitsize.rb)의 다운로드 주소와 체크섬을 확인하세요. 신뢰할 수 있다고 판단한 경우에만 `brew trust --cask stack1245/tap/fitsize`를 실행하고 위 설치 명령을 다시 실행하세요.
+
 **첫 실행과 Gatekeeper** · v0.1.0은 Apple 개발자 서명과 공증이 없습니다. 출처와 파일 해시를 확인한 뒤 앱을 열어 보세요. 확인되지 않은 개발자라는 이유로 차단되면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**에서 이 앱만 허용할 수 있습니다. 구버전에서는 **시스템 환경설정 → 보안 및 개인정보 보호 → 일반**을 확인하세요. 악성 소프트웨어나 손상 경고가 나오면 실행을 중단하세요. [Apple의 안전한 앱 열기 안내](https://support.apple.com/ko-kr/102445)
 
 ## 사용
