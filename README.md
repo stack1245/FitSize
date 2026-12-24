@@ -154,3 +154,9 @@ v1.0.0부터 앱을 시작하면 백그라운드에서 GitHub의 [최신 버전 
 ### 업데이트 설치 방식
 
 [Tauri updater](https://v2.tauri.app/plugin/updater/)의 [2.14.1 구현](https://docs.rs/tauri-plugin-updater/2.14.1/src/tauri_plugin_updater/updater.rs.html)에서 download()는 파일과 서명된 버전을 검증합니다. Windows 기본 EXE 설치 경로는 NSIS용 /UPDATE 옵션을 추가하므로 FitSize는 검증된 바이트만 임시 EXE로 기록하고 [Inno Setup 옵션](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm) `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /FITSIZEUPDATE=1`로 실행합니다. 설치 성공 후 Inno Setup이 앱만 다시 시작합니다. macOS에서는 updater가 Universal 앱을 교체한 뒤 앱이 재시작됩니다. 업데이트 서명은 Apple의 코드 서명이나 공증과 별개입니다.
+
+## 라이선스 및 저작권
+
+Copyright © 2026 stack1245. All rights reserved.
+
+공식 배포본은 개인 용도와 조직 내부 업무에 무료로 사용할 수 있습니다. 자세한 조건은 [FitSize 사용 허가서](LICENSE.md)를 참고하십시오.
